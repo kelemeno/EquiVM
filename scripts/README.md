@@ -129,6 +129,24 @@ for a complete Vyper proof and `Examples/VyperImmutable` for the immutable suffi
 | `check_sol2stele.py` | report | Translates every given directory (solc or Vyper, by the build JSON) and elaborates the drafts (holes as comments). |
 | `finish_check.py` | report | Build, differential suite on the contract (`--difftest-count`, `--skip-difftest`), `sorry`/`admit`/`axiom` grep, `#print axioms` against the accepted trusted base. |
 
+## Reading storage snapshots
+
+`solc_snapshot_readers.py` takes a solc `storageLayout` object (such as a scaffold
+`.storage.json` file) and a list of fields. It generates typed Lean readers that
+take an `AccountMap`, an explicit storage owner, and any mapping keys. The layout
+determines the key and result types, slot, and packed byte offset. The supported
+types are `address` (including contract references), `bool`, `uint256`, and
+`bytes32` (represented by `UInt256`). Mappings may be nested. A requested field
+with an unsupported type or an ambiguous name is an error.
+
+```bash
+python3 scripts/solc_snapshot_readers.py Token.storage.json \
+  --namespace Token.Snapshot --field balanceOf --field allowance -o Snapshot.lean
+```
+
+These functions read persistent storage directly. A proof about the result of
+actually calling a getter still uses that contract's bytecode refinement.
+
 ## Conventions the generators follow
 
 - Transition order is the `SpecSyntax.lean` function order; the translator writes them in selector
